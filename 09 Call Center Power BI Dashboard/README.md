@@ -10,4 +10,6 @@ An interactive two-page Power BI report on call center activity.
 
 **Open first:** `Call Center Dashboard.pbix` (needs Power BI Desktop, free for Windows).
 
+<!-- Screenshot to add: images/dashboard.png (export from Power BI Desktop) -->
+
 **Credits:** The card icons are [Microsoft Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons), used under the MIT License. See `FLUENT_ICONS_LICENSE.txt`.

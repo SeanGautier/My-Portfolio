@@ -2,6 +2,9 @@
 
 Four command-line Python tools for common business math.
 
+![PERT analyzer run with example input](images/pert_sample_run.png)
+*PERT analyzer run with example input*
+
 | File | What it does |
 |---|---|
 | `Statistical Calculator.py` | Mean, median, mode, range, variance, standard deviation, coefficient of variation, Z-scores, outlier check and distribution shape |

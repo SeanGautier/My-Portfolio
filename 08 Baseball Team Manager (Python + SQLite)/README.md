@@ -2,6 +2,9 @@
 
 Course project (version 4). A command-line app for managing a baseball team's lineup, stored in a SQLite database.
 
+![The app running: header, menu and lineup display](images/app_run.png)
+*The app running: header, menu and lineup display*
+
 **Features:** display the lineup with batting averages, add, remove and move players, and edit a player's position or stats. Shows days until the next game.
 
 **Structure**

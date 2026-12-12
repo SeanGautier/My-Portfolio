@@ -2,6 +2,9 @@
 
 Course assignment. Compares tree ensemble methods on a car dataset.
 
+![Saved notebook output: accuracy and confusion matrices (rows and columns: Europe, Japan, US), then RMSE for MPG](images/model_results.png)
+*Saved notebook output: accuracy and confusion matrices (rows and columns: Europe, Japan, US), then RMSE for MPG*
+
 - **Classification:** predict a car brand's region (Europe, Japan, US) with Random Forest, Bagging and Gradient Boosting, compared by accuracy and confusion matrix.
 - **Regression:** predict miles per gallon with the same three methods, compared by RMSE.
 - 75% / 25% train-test split.

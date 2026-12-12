@@ -2,6 +2,9 @@
 
 Course project. Association rule mining on 425 historical loan client records to find "if-then" patterns that signal good or bad credit risk, presented as a memo and slide deck for a lending team.
 
+![Slide from the deck: how a rule is read and translated](images/association_rules_slide.png)
+*Slide from the deck: how a rule is read and translated*
+
 **What I did**
 - Built and evaluated association rules in Excel, using support and confidence.
 - Picked out the strongest signals, for example: IF Purpose = 'Car New' THEN Credit Standing = 'Bad' (confidence 62.5%, support 15.3%).

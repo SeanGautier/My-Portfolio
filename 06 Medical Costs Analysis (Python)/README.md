@@ -2,6 +2,12 @@
 
 Course case study in three parts, using a medical insurance dataset (`insurance.csv`) to explore what drives medical charges.
 
+![Charges vs. BMI, colored by smoker status](images/charges_vs_bmi_by_smoker.png)
+*Charges vs. BMI, colored by smoker status*
+
+![Model R² by number of features](images/r2_vs_number_of_features.png)
+*Model R² by number of features*
+
 | Part | Notebook | Focus |
 |---|---|---|
 | 1 | `M4 Case Study (Medical Costs).ipynb` | Exploratory analysis: age, children, region and the charge distribution |

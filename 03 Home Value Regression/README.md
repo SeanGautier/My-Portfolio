@@ -2,6 +2,9 @@
 
 School practice project (CIS-3460 Data Warehousing & Mining, Metropolitan State University of Denver). Regression analysis of what drives home sale prices in the Denver metro area, then using the model to value two properties.
 
+![Excel regression output for the best model (Model 5)](images/model5_regression_output.png)
+*Excel regression output for the best model (Model 5)*
+
 **What I did**
 - **Part 1:** Simple linear regressions of sale price on above-ground area, garage area, lot size and year built (78 homes), using the Excel Analysis ToolPak.
 - **Part 2:** Compared five multiple regression models. The best (above-ground area, basement, lot size, year built) had adjusted R² 0.4444 and R² 0.4732.

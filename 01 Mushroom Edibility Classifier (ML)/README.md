@@ -2,6 +2,12 @@
 
 Course project. A supervised machine learning model that classifies mushrooms as edible or poisonous from their physical attributes, written up as a business report.
 
+![Random Forest confusion matrix on the test set](images/confusion_matrix.png)
+*Random Forest confusion matrix on the test set*
+
+![Top 10 most important features](images/feature_importance.png)
+*Top 10 most important features*
+
 **What I did**
 - One-hot encoded the categorical features and split the data 70% train / 30% test.
 - Trained and compared four classifiers: Random Forest, Gradient Boosting, Logistic Regression and Support Vector Machine.

@@ -2,6 +2,12 @@
 
 Course project. Design of a data warehouse for a banking domain, focused on customer metrics and churn risk.
 
+![Source systems from the data dictionary](images/source_systems.png)
+*Source systems from the data dictionary*
+
+![Fact table field mapping from the data dictionary](images/fact_table_mapping.png)
+*Fact table field mapping from the data dictionary*
+
 **What I did**
 - Mapped source systems (core banking, CRM, branch operations, fee management) to warehouse tables.
 - Designed a star schema with dimension tables (such as `Dim_Date`) and a `Fact_CustomerMetrics` fact table, with a data dictionary and field mappings.

@@ -2,6 +2,12 @@
 
 Course project (CIS 3300), three reports. Builds a customer profile for each of CardioGood Fitness's three treadmill models (TM195, TM498, TM798).
 
+![Minitab interval plot: income by treadmill model](images/income_by_product.png)
+*Minitab interval plot: income by treadmill model*
+
+![Minitab boxplot: usage by treadmill model](images/usage_boxplot.png)
+*Minitab boxplot: usage by treadmill model*
+
 | Report | Focus |
 |---|---|
 | Report 1 | Sales and revenue by product; profile by gender, income, usage, miles, fitness, education, age and marital status |
