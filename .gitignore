@@ -1,0 +1,6 @@
+# Office lock files and OS clutter
+~$*
+.~lock.*
+Thumbs.db
+desktop.ini
+.DS_Store
