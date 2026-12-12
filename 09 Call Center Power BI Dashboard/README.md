@@ -6,7 +6,7 @@ An interactive two-page Power BI report on call center activity.
 *HOME page: KPI cards and charts*
 
 ![GRID page](images/dashboard_grid.png)
-*GRID page: call detail table (sample dataset)*
+*GRID page: call detail table*
 
 - **HOME page:** KPI cards (total calls, total and average call duration, response time %), calls by day, by channel, by reason, by sentiment and by call center, plus a city map.
 - **GRID page:** a detailed call table with the same KPI cards.
