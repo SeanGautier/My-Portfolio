@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a2540">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hours">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Billable Hours</title>
+<meta name="claude:search" content="A one-tap work timer with a big button for each kind of task, such as phone calls, emails, court filings, recordings, non-billable work and breaks. Pressing a button stops the last task, logs it and starts timing the new one; End Day stops the clock. A settings tab sets how often a Still working? reminder pops up. A Stats tab shows percentage bars per task for a day, week, month or year chosen from a dropdown. A separate Log tab with a month calendar lists each day's entries with editing, deleting and totals in tenths of an hour. Dark blue with a pink active button, like a punch clock or time sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--pan:#113257;--line:#2a5582;--ink:#fff;--soft:#c3dbf0;--sky:#8fd3ff;--pink:#ff5c8a;--dark:#2a0612}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:14px;min-height:48px;padding:8px 18px;background:var(--pan);border:2px solid var(--line);font-weight:600}
+button:hover{border-color:var(--sky)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input,select{background:#0d2c4d;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:18px;width:100%}
+label{display:block;font-weight:600;margin:12px 0 4px;color:var(--soft)}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(16px,3vw,32px) max(16px,4vw)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:20px}
+nav button{font-size:clamp(16px,2.6vw,20px);min-height:56px;padding:8px 4px;background:transparent}
+#stats{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#stats{max-width:640px}
+.sp{background:#fff;color:#0a2540;border-radius:20px;padding:20px 22px}
+.sp h2{color:#0a2540;margin:0}
+.sp .rng{color:#4b6580;font-size:15px;margin:2px 0 10px}
+.sp .kf{display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:2px solid #0a2540;padding-bottom:10px;margin-bottom:8px}
+.sp .kf div{font-size:15px;color:#4b6580}.sp .kf b{display:block;font-size:30px;font-weight:300;color:#0a2540;line-height:1.1}
+.sp .grp{font-size:14px;font-weight:700;color:#4b6580;margin:12px 0 2px}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:7px 0;font-size:16px}
+.sb b{font-variant-numeric:tabular-nums}.sb .u{color:#4b6580;font-weight:400}
+.sb .track{grid-column:1/-1;height:12px;background:#e3edf7;border-radius:6px;overflow:hidden}
+.sb .fill{height:100%;background:#0a2540;border-radius:6px}
+.sb.nb .fill{background:#9fb6cc}
+.sp .warn{background:#fff3cf;color:#6b4b00;border-radius:10px;padding:8px 12px;font-size:15px;margin-top:10px}
+.sp .none{color:#4b6580}
+nav button[aria-selected=true]{background:var(--sky);color:#06213d;border-color:var(--sky)}
+#status{font-size:clamp(22px,3.4vw,30px);font-weight:300;margin:0 0 16px;line-height:1.2}
+#status b{font-weight:700}
+#btns{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.task{min-height:104px;font-size:22px;text-align:left;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;line-height:1.2}
+.task .tm{font-size:18px;font-weight:400;color:var(--soft);margin-top:4px;font-variant-numeric:tabular-nums}
+.task.brk{background:#0d2c4d;border-style:dashed}
+.task.on{background:var(--pink);border-color:var(--pink);color:var(--dark);border-style:solid}
+.task.on .tm{color:var(--dark);font-size:28px;font-weight:300}
+.task.end{background:transparent;border-color:var(--pink);color:var(--pink)}
+.task.end.on{background:var(--pink);color:var(--dark)}
+h2{font-size:22px;margin:0 0 12px}
+.daynav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.daynav strong{font-size:22px;flex-basis:100%}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.ent .t{color:var(--soft);font-size:16px}
+.ent .m{font-weight:700;font-size:19px}
+.ent .h small,.tot small{display:block;font-size:15px;font-weight:400;color:var(--soft);text-align:right}
+.tot small{color:#4b6580}
+.ent .h{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.ent.nb .h{color:var(--soft);font-weight:400;font-size:18px}
+.ent.live .h{color:var(--pink)}
+.ent button{min-height:44px;padding:4px 16px;font-size:16px}
+.empty{color:var(--soft);padding:16px 0;border-top:1px solid var(--line)}
+#sum{background:#fff;color:#0a2540;border-radius:20px;padding:24px;margin-top:24px}
+#sum h2{color:#0a2540}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:10px 0}
+.bar .track{grid-column:1/-1;height:12px;background:#e3edf7;border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;background:#0a2540;border-radius:6px}
+.bar b{font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid #0a2540;margin-top:14px;padding-top:10px}
+.tot span:last-child{font-size:40px;font-weight:300}
+.nbline{color:#4b6580;font-size:16px;margin-top:6px}
+#sum button{background:#0a2540;color:#fff;border-color:#0a2540}
+#copyout{background:#f2f6fa;color:#0a2540;border:2px solid #9fb6cc;border-radius:10px;font-size:15px;margin-top:10px;width:100%;padding:10px}
+.small{font-size:15px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#ov{position:fixed;inset:0;background:rgba(3,14,28,.75);display:none;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow:auto;z-index:9}
+#ov.show{display:flex}
+#dlg{background:var(--bg);border:2px solid var(--sky);border-radius:20px;padding:22px;width:100%;max-width:520px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.err{color:#ffd36b;font-weight:600;min-height:1.5em;margin-top:8px}
+.pri{background:var(--sky);color:#06213d;border-color:var(--sky)}
+.del{border-color:var(--pink);color:var(--pink)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#0a2540;border-radius:14px;padding:10px 12px 10px 18px;display:none;gap:12px;align-items:center;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:10;max-width:calc(100% - 32px)}
+#toast.show{display:flex}
+#toast button{background:#0a2540;color:#fff;border-color:#0a2540;min-height:44px}
+#ask{position:fixed;inset:0;background:rgba(3,14,28,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:11}
+#ask.show{display:flex}
+#ask>div{background:var(--pink);color:var(--dark);border-radius:24px;padding:28px;max-width:560px;width:100%}
+#ask h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 8px;color:var(--dark)}
+#ask p{margin:0 0 18px}
+#ask button{min-height:64px;font-size:20px;width:100%;margin-top:10px;background:var(--dark);color:#fff;border-color:var(--dark)}
+#ask button.no{background:transparent;color:var(--dark)}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:520px}
+#remst{font-size:22px;margin:16px 0 4px}
+#cal{background:var(--pan);border:2px solid var(--sky);border-radius:18px;padding:16px;margin-bottom:16px;max-width:520px}
+.calhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calhd strong{font-size:22px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calg .wd{font-size:14px;color:var(--soft);font-weight:600;padding:4px 0}
+.calg button{min-height:52px;padding:4px 0;font-size:18px;border-radius:10px;background:transparent;border-color:transparent;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.calg button:hover{border-color:var(--sky)}
+.calg button.has::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--sky);margin-top:3px}
+.calg button.td{border-color:var(--pink);background:var(--pink);color:var(--dark);font-weight:700}
+.calg button.td.has::after{background:var(--dark)}
+.calg button.sel{outline:3px solid var(--sky);outline-offset:1px}
+.calg small{font-size:11px;font-weight:700}
+.calkey{font-size:15px;color:var(--soft);margin:10px 0 0}
+.acts{display:flex;flex-direction:column;gap:6px}
+button.armed{background:var(--pink)!important;color:var(--dark)!important;border-color:var(--pink)!important}
+#remoff[aria-pressed=true]{background:var(--pink);color:var(--dark);border-color:var(--pink)}
+.ip{display:inline-block;background:var(--pink);color:var(--dark);font-size:14px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.alertw{border:2px solid #ffd36b;color:#ffd36b;border-radius:12px;padding:12px 16px;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav role="tablist">
+ <button role="tab" id="tabT" aria-selected="true" data-do="tabT">Timer</button>
+ <button role="tab" id="tabL" aria-selected="false" data-do="tabL">Log</button>
+ <button role="tab" id="tabG" aria-selected="false" data-do="tabG">Stats</button>
+ <button role="tab" id="tabS" aria-selected="false" data-do="tabS">Settings</button>
+</nav>
+<main id="pT">
+ <p id="status"></p>
+ <div id="btns"></div>
+</main>
+<main id="pL" hidden>
+ <div class="daynav">
+  <strong id="dayname"></strong>
+  <button data-do="prev" id="prevb">‹ Yesterday</button>
+  <button data-do="today">Today</button>
+  <button data-do="next" id="nextb">Tomorrow ›</button>
+  <button data-do="cal" id="calbtn" aria-expanded="false">Open calendar</button>
+ </div>
+ <div id="cal" hidden></div>
+ <p id="savewarn" class="alertw" hidden>This browser is not saving the log. It will be lost if the page is closed or reloaded.</p>
+ <div id="log"></div>
+ <div class="row" style="margin-top:12px"><button data-do="addentry">+ Add missed time</button><button class="del" data-do="delday">Delete this day's log</button></div>
+ <section id="sum"></section>
+ <p class="small" style="margin-top:20px">Each entry rounds up to the next 0.1 hour (6 minutes). A button pressed for less than 15 seconds counts as an accidental tap and is not logged. Non-Billable, breaks and lunch are listed but not counted as billable. Everything is saved on this device, and copied to her other devices when sync is on.</p>
+</main>
+<main id="pG" hidden>
+ <p class="small" style="font-size:17px;margin-top:0">What share of her logged time went to each button. Dark bars are billable; grey bars are non-billable, breaks and lunch.</p>
+ <div style="max-width:320px;margin-bottom:16px"><label for="sper">Show</label>
+ <select id="sper"><option value="0">Today</option><option value="1">This week</option><option value="2">This month</option><option value="3">This year</option></select></div>
+ <div id="stats"></div>
+</main>
+<main id="pS" hidden>
+ <h2>"Still working?" reminder</h2>
+ <p class="small" style="font-size:17px">While a task is being timed, a reminder pops up after this much time to ask if she is still on it. It asks again after each "Yes".</p>
+ <div class="pick">
+  <div><label for="rh">Hours</label><select id="rh"></select></div>
+  <div><label for="rm">Minutes</label><select id="rm"></select></div>
+  <div><label for="rs">Seconds</label><select id="rs"></select></div>
+ </div>
+ <p id="remst"></p>
+ <div class="err" id="remerr"></div>
+ <div class="row"><button id="remoff" data-do="remoff" aria-pressed="false">Turn reminder off</button></div>
+ <section id="instbox" hidden>
+ <h2 style="margin-top:32px">Install as an app</h2>
+ <p class="small" style="font-size:17px">Adds the app to this device's home screen or desktop, so it opens in its own window.</p>
+ <div class="row"><button class="pri" data-do="install">Install this app</button></div>
+ </section>
+ <section id="syncbox" hidden>
+ <h2 style="margin-top:32px">Sync between devices</h2>
+ <p id="syncst" style="font-size:19px;margin:0 0 10px"></p>
+ <div id="syncin" hidden style="max-width:420px">
+  <label for="semail">Email</label><input id="semail" type="email" autocomplete="username">
+  <label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password">
+  <div class="row" style="margin-top:14px"><button class="pri" data-do="signin">Sign in</button></div>
+ </div>
+ <div id="syncout" hidden class="row"><button data-do="signout">Sign out of sync</button></div>
+ <div class="err" id="syncerr"></div>
+ </section>
+ <h2 style="margin-top:32px">Delete old logs</h2>
+ <p class="small" style="font-size:17px">Auto delete removes old entries by itself. Today's entries and the task being timed are never deleted. Copy the billing list before old days are removed.</p>
+ <div style="max-width:520px"><label for="autodel">Auto delete</label>
+ <select id="autodel"><option value="0">Off (keep everything)</option><option value="1">Keep today and yesterday</option><option value="7">Keep the last 7 days</option><option value="30">Keep the last 30 days</option><option value="90">Keep the last 3 months</option><option value="180">Keep the last 6 months</option><option value="365">Keep the last year</option></select></div>
+ <div class="row" style="margin-top:16px"><button class="del" data-do="delall">Delete all logs</button></div>
+ <p class="small" style="margin-top:20px">The reminder also tries to play a short chime, in case the page is behind another window. Some browsers block the sound. It only works while this page is open.</p>
+</main>
+</div>
+<div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askt"><div>
+ <h2 id="askt">Still working?</h2>
+ <p id="askp"></p>
+ <button data-do="askyes" id="askyes">Yes, keep timing</button>
+ <button class="no" data-do="askno">No, stop the timer</button>
+</div></div>
+<div id="ov"><div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+ <h2 id="dlgt">Edit entry</h2>
+ <label for="fa">Task</label><select id="fa"></select>
+ <div class="two">
+  <div><label for="fs">Start</label><input id="fs" type="time"></div>
+  <div><label for="fe">End</label><input id="fe" type="time"></div>
+ </div>
+ <p class="small" id="fehint"></p>
+ <div class="err" id="ferr"></div>
+ <div class="row"><button class="pri" data-do="dsave">Save</button><button data-do="dcancel">Cancel</button><button class="del" data-do="ddel" id="ddel">Delete</button></div>
+</div></div>
+<div id="toast" role="status"><span id="tmsg"></span><button data-do="undo" id="tundo">Undo</button></div>
+<script src="config.js"></script>
+<script>
+{
+const K='bht-v2',MIN=6e4;let saveOK=true;
+const TASKS=['Phone Calls','Emails','Court Filing','Folder/File Organizing','Estate Planning Document Creation','Probate','Attorney Communication','In-Person Client Communication','Recordings','Misc Billable','Non-Billable','Break 1','Break 2','Lunch'];
+const NB=['Non-Billable','Break 1','Break 2','Lunch'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dstart=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const shift=(k,n)=>{const[y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n).getTime())};
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const hhmm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dur=ms=>{if(ms<MIN)return Math.floor(ms/1000)+' sec';const m=Math.round(ms/MIN);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
+const mins=x=>{const m=Math.round(x*60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'')};
+const hr=x=>x.toFixed(1)+' hr ('+mins(x)+')';
+const tenths=ms=>Math.ceil(ms/(6*MIN)-1e-9)/10;
+
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!Array.isArray(S.entries))S={v:2,entries:[],ended:null};
+S.rem=Object.assign({on:true,h:1,m:0,s:0},S.rem);S.auto=S.auto||0;
+try{localStorage.setItem('bht-test','1');if(localStorage.getItem('bht-test')!=='1')throw 0;localStorage.removeItem('bht-test')}catch(e){saveOK=false}
+let view=dkey(Date.now()),undoFn=null,tt=null,editing=null;
+function saveLocal(){try{localStorage.setItem(K,JSON.stringify(S));saveOK=localStorage.getItem(K)!=null}catch(e){saveOK=false}}
+function save(){saveLocal();push()}
+// ---- sync between devices ----
+let cloud=null,ready=false,mergeLocal=false,synced=new Map(),syncedMeta='',syncUser=null,syncErr='';
+const canon=o=>JSON.stringify(Object.keys(o).sort().reduce((a,k)=>(o[k]!==undefined&&(a[k]=o[k]),a),{}));
+const meta=()=>({ended:S.ended??null,rem:S.rem,auto:S.auto||0,statP:S.statP||0});
+function push(){
+ if(!cloud||!cloud.signedIn||!ready)return;
+ const now=new Map(S.entries.map(e=>[e.id,canon(e)]));
+ for(const[id,j]of now)if(synced.get(id)!==j)cloud.putEntry(JSON.parse(j));
+ for(const id of synced.keys())if(!now.has(id))cloud.delEntry(id);
+ synced=now;
+ const m=canon(meta());if(m!==syncedMeta){syncedMeta=m;cloud.putMeta(JSON.parse(m))}
+}
+function fromCloud(list){
+ const ids=new Set(list.map(e=>e.id));
+ if(mergeLocal){S.entries=list.concat(S.entries.filter(e=>!ids.has(e.id)));mergeLocal=false}
+ else S.entries=list;
+ synced=new Map(list.map(e=>[e.id,canon(e)]));ready=true;
+ saveLocal();push();refresh();
+}
+function refresh(){renderTimer();renderAsk();if(!$('#pL').hidden&&!editing&&!armed)renderLog();renderCal();if(!$('#pG').hidden)renderStats();if(!$('#pS').hidden)renderSet()}
+function renderSync(){
+ if(!window.HOURS_SYNC)return;
+ $('#syncbox').hidden=false;
+ $('#syncin').hidden=!!syncUser;$('#syncout').hidden=!syncUser;
+ $('#syncst').textContent=syncUser?(navigator.onLine?'Synced. Signed in as '+syncUser+'.':'Offline. Changes are saved here and will sync when the internet is back.'):'Not syncing yet. Sign in once on each device.';
+ $('#syncerr').textContent=syncErr;
+}
+function startCloud(){
+ const cfg=window.HOURS_SYNC;if(!cfg)return;
+ import('./firebase-sync.js').then(m=>{
+  cloud=m.startSync(cfg,{
+   onUser:u=>{syncUser=u;if(!u){ready=false;synced=new Map();syncedMeta=''}renderSync()},
+   onEntries:list=>fromCloud(list),
+   onMeta:d=>{syncedMeta=canon(d);Object.assign(S,{ended:d.ended??null,rem:Object.assign({on:true,h:1,m:0,s:0},d.rem),auto:d.auto||0,statP:d.statP||0});saveLocal();refresh()},
+   onError:e=>{syncErr='Sync problem: '+(e&&e.code||e);renderSync()}
+  });
+ }).catch(()=>{syncErr='Sync could not start. Logs are still saved on this device.';renderSync()});
+}
+let instEvt=null;
+addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();instEvt=ev;$('#instbox').hidden=false});
+addEventListener('appinstalled',()=>{instEvt=null;$('#instbox').hidden=true;toast('Installed. Look for the Hours icon.')});
+addEventListener('online',renderSync);addEventListener('offline',renderSync);
+
+const running=()=>S.entries.filter(e=>!e.e).sort((x,y)=>y.s-x.s)[0];
+const len=e=>(e.e||Date.now())-e.s;
+const dayEntries=k=>S.entries.filter(e=>dkey(e.s)===k).sort((x,y)=>x.s-y.s);
+
+function toast(msg,undo){
+ $('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').hidden=!undo;
+ $('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),undo?7000:3000);
+}
+function withUndo(msg,fn){const before=JSON.stringify(S);fn();save();render();toast(msg,()=>{S=JSON.parse(before);save();render()})}
+
+function stopRunning(now){
+ for(const o of S.entries.filter(e=>!e.e).sort((x,y)=>x.s-y.s).slice(0,-1))o.e=Math.max(o.s+1,now); // stray open timers from another device
+ const r=running();if(!r)return;
+ if(now-r.s<15000){S.entries=S.entries.filter(e=>e!==r);r.drop=1} // a quick mis-tap isn't logged
+ else r.e=now;
+ return r;
+}
+const note=(r,now)=>!r?'':now-r.s<15000?r.a+' was under 15 seconds, so it was not logged. ':'Logged '+r.a+' ('+dur(now-r.s)+'). ';
+function press(task){
+ const r=running(),now=Date.now();
+ if(task==='End Day'){if(!r&&S.ended)return;withUndo(note(r,now)+'Day ended.',()=>{stopRunning(now);S.ended=now});return}
+ if(r&&r.a===task)return;
+ withUndo(note(r,now)+'Now timing '+task,()=>{stopRunning(now);S.entries.push({id:uid(),a:task,s:now,e:null});S.ended=null});
+}
+
+function renderTimer(){
+ const r=running();
+ $('#status').innerHTML=r?'Timing <b>'+esc(r.a)+'</b>':(S.ended&&dkey(S.ended)===dkey(Date.now())?'Day ended at '+hm(S.ended)+'. Press any button to start again.':'Not timing. Press a button to start.');
+ $('#btns').innerHTML=[...TASKS,'End Day'].map(t=>{
+  const on=t==='End Day'?(!r&&S.ended):(r&&r.a===t);
+  return '<button class="task'+(NB.includes(t)?' brk':'')+(t==='End Day'?' end':'')+(on?' on':'')+'" data-t="'+esc(t)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(t)+(r&&r.a===t?'<span class="tm" id="clk">'+clock(len(r))+'</span>':'')+'</button>';
+ }).join('');
+}
+function renderLog(){
+ const es=dayEntries(view),today=dkey(Date.now());
+ $('#savewarn').hidden=saveOK;
+ const nm=k=>k===today?'Today':k===shift(today,-1)?'Yesterday':k===shift(today,1)?'Tomorrow':new Date(dstart(k)).toLocaleDateString([],{month:'short',day:'numeric'});
+ $('#prevb').textContent='‹ '+nm(shift(view,-1));$('#nextb').textContent=nm(shift(view,1))+' ›';
+ $('#dayname').textContent=(view===today?'Today, ':'')+new Date(dstart(view)).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+ $('#log').innerHTML=es.map(e=>'<div class="ent'+(e.e?'':' live')+(NB.includes(e.a)?' nb':'')+'"><div><div class="t">'+hm(e.s)+' – '+(e.e?hm(e.e):'now')+' · '+dur(len(e))+'</div><div class="m">'+esc(e.a)+(e.e?'':' <span class="ip">In progress</span>')+'</div>'+'</div>'+
+  '<div class="h">'+(NB.includes(e.a)?'not billed':tenths(len(e)).toFixed(1)+' hr<small>('+mins(tenths(len(e)))+')</small>')+'</div><div class="acts"><button data-do="edit" data-id="'+e.id+'">Edit</button><button class="del" data-do="delone" data-id="'+e.id+'">Delete</button></div></div>').join('')||'<div class="empty">Nothing logged this day.</div>';
+ const g={};let tot=0,nb=0;
+ for(const e of es){if(NB.includes(e.a)){nb+=len(e);continue}const h=tenths(len(e));g[e.a]=(g[e.a]||0)+h;tot+=h}
+ const ks=Object.keys(g).sort((a,b)=>g[b]-g[a]),max=Math.max(.1,...ks.map(k=>g[k]));
+ $('#sum').innerHTML='<h2>Billable time this day</h2>'+(ks.length?ks.map(k=>'<div class="bar"><span>'+esc(k)+'</span><b>'+hr(g[k])+'</b><div class="track"><div class="fill" style="width:'+(g[k]/max*100)+'%"></div></div></div>').join(''):'<p>None yet.</p>')+
+  '<div class="tot"><span>Total</span><span>'+tot.toFixed(1)+' hr<small>('+mins(tot)+')</small></span></div>'+(nb?'<div class="nbline">Non-billable, breaks and lunch: '+dur(nb)+' (not counted)</div>':'')+
+  '<div class="row" style="margin-top:14px"><button data-do="copy">Copy for billing</button></div><textarea id="copyout" rows="8" hidden readonly aria-label="Billing text"></textarea>';
+}
+function billingText(){
+ const es=dayEntries(view);let out='Time for '+new Date(dstart(view)).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'\n\n',tot=0;
+ for(const e of es){const nb=NB.includes(e.a),h=tenths(len(e));if(!nb)tot+=h;out+=hm(e.s)+' - '+(e.e?hm(e.e):'now')+'  '+e.a+'  '+(nb?'(not billed)':hr(h))+'\n'}
+ return out+'\nBillable total: '+hr(tot);
+}
+let calY=0,calM=0;
+function renderCal(){
+ const el=$('#cal');if(el.hidden)return;
+ const tk=dkey(Date.now()),has=new Set(S.entries.map(e=>dkey(e.s)));
+ const first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate(),lead=first.getDay();
+ let g='';for(const w of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])g+='<div class="wd">'+w+'</div>';
+ for(let i=0;i<lead;i++)g+='<div></div>';
+ for(let d=1;d<=days;d++){const k=dkey(new Date(calY,calM,d).getTime());
+  g+='<button data-day="'+k+'" class="'+(k===tk?'td ':'')+(has.has(k)?'has ':'')+(k===view?'sel':'')+'" aria-label="'+new Date(calY,calM,d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})+(k===tk?', today':'')+(has.has(k)?', has entries':'')+'">'+d+(k===tk?'<small>Today</small>':'')+'</button>'}
+ el.innerHTML='<div class="calhd"><button data-do="calprev" aria-label="Previous month">‹</button><strong>'+first.toLocaleDateString([],{month:'long',year:'numeric'})+'</strong><button data-do="calnext" aria-label="Next month">›</button></div><div class="calg">'+g+'</div>'+
+  '<p class="calkey">Pink is today. A dot means time was logged that day.</p><div class="row" style="margin-top:10px"><button data-do="caltoday">Go to today</button><button data-do="cal">Close</button></div>';
+}
+function renderStats(){
+ const now=Date.now(),t=new Date(),tk=dkey(now),dfmt=o=>new Date(dstart(o)).toLocaleDateString([],{month:'short',day:'numeric'});
+ const wk=shift(tk,-t.getDay()),mo=tk.slice(0,8)+'01',yr=tk.slice(0,5)+'01-01';
+ const P=[['Today',tk,new Date(now).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})],['This week',wk,dfmt(wk)+' to '+dfmt(shift(wk,6))],['This month',mo,new Date(now).toLocaleDateString([],{month:'long',year:'numeric'})],['This year',yr,String(t.getFullYear())]];
+ const cut=S.auto?shift(tk,-S.auto):null;
+ const sel=+(S.statP||0);$('#sper').value=sel;
+ $('#stats').innerHTML=[P[sel]].map(([name,from,rng])=>{
+  const es=S.entries.filter(e=>{const k=dkey(e.s);return k>=from&&k<=tk});
+  const ms={},hrs={};let all=0,bill=0,bh=0;
+  for(const e of es){const l=len(e);ms[e.a]=(ms[e.a]||0)+l;all+=l;if(!NB.includes(e.a)){bill+=l;const x=tenths(l);hrs[e.a]=(hrs[e.a]||0)+x;bh+=x}}
+  const warn=cut&&cut>from?'<div class="warn">Auto delete keeps only days since '+dfmt(cut)+', so older time in this period is not counted.</div>':'';
+  if(!all)return '<div class="sp"><h2>'+name+'</h2><p class="rng">'+rng+'</p><p class="none">No time logged yet.</p>'+warn+'</div>';
+  const row=k=>{const pc=ms[k]/all*100;return '<div class="sb'+(NB.includes(k)?' nb':'')+'"><span>'+esc(k)+'</span><b>'+Math.round(pc)+'% <span class="u">· '+(NB.includes(k)?dur(ms[k]):hr(hrs[k]))+'</span></b><div class="track"><div class="fill" style="width:'+pc.toFixed(1)+'%"></div></div></div>'};
+  const ks=Object.keys(ms).sort((a,b)=>ms[b]-ms[a]),B=ks.filter(k=>!NB.includes(k)),N=ks.filter(k=>NB.includes(k));
+  return '<div class="sp"><h2>'+name+'</h2><p class="rng">'+rng+'</p><div class="kf"><div><b>'+bh.toFixed(1)+' hr</b>billable ('+mins(bh)+')</div><div><b>'+Math.round(bill/all*100)+'%</b>of logged time billable</div><div><b>'+dur(all)+'</b>logged in all</div></div>'+
+   (B.length?'<div class="grp">Billable tasks</div>'+B.map(row).join(''):'')+(N.length?'<div class="grp">Not billable (Non-Billable, breaks, lunch)</div>'+N.map(row).join(''):'')+warn+'</div>';
+ }).join('');
+}
+function syncCal(){const[y,m]=view.split('-').map(Number);calY=y;calM=m-1;renderCal()}
+function render(){renderTimer();renderLog();renderAsk();renderCal();if(!$('#pG').hidden)renderStats()}
+const remMs=()=>S.rem.on?((S.rem.h*60+S.rem.m)*60+S.rem.s)*1000:0;
+const remTxt=()=>S.rem.h+' h '+S.rem.m+' min '+S.rem.s+' s';
+function renderSet(){
+ const opts=n=>Array.from({length:n},(_,i)=>'<option value="'+i+'">'+i+'</option>').join('');
+ if(!$('#rh').options.length){$('#rh').innerHTML=opts(13);$('#rm').innerHTML=opts(60);$('#rs').innerHTML=opts(60)}
+ $('#rh').value=S.rem.h;$('#rm').value=S.rem.m;$('#rs').value=S.rem.s;
+ $('#remst').textContent=S.rem.on?'Reminder every '+remTxt():'Reminder is off';
+ $('#autodel').value=S.auto;
+ $('#remoff').setAttribute('aria-pressed',!S.rem.on);$('#remoff').textContent=S.rem.on?'Turn reminder off':'Reminder is off. Pick a time above to turn it on.';
+}
+let actx=null;
+function chime(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+.03);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+1.2);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+1.3)}catch(e){}}
+function renderAsk(){
+ const r=running(),ms=remMs(),show=!!(r&&ms&&r.asked);
+ $('#ask').classList.toggle('show',show);
+ document.title=show?'Still working? · Billable Hours':'Billable Hours';
+ if(show)$('#askp').textContent='The timer for '+r.a+' has been running '+dur(Date.now()-r.s)+'.';
+}
+function checkAsk(){
+ const r=running(),ms=remMs();if(!r||!ms||r.asked)return;
+ if(Date.now()-(r.ack||r.s)>=ms){r.asked=Date.now();save();renderAsk();chime();setTimeout(()=>$('#askyes').focus(),50)}
+}
+
+function tab(t){
+ for(const x of 'TLGS'){$('#p'+x).hidden=t!==x;$('#tab'+x).setAttribute('aria-selected',t===x)}
+ if(t==='S'){renderSet();renderSync()}
+ if(t==='G')renderStats();
+ if(t==='L'){view=dkey(Date.now());renderLog()}
+}
+function openEdit(e,isNew){
+ editing={e,isNew};
+ $('#dlgt').textContent=isNew?'Add missed time':'Edit entry';
+ $('#fa').innerHTML=TASKS.map(a=>'<option>'+esc(a)+'</option>').join('');$('#fa').value=e.a;
+ $('#fs').value=hhmm(e.s);$('#fe').value=e.e?hhmm(e.e):'';
+ $('#fehint').textContent=e.e?'':'Leave End empty to keep this timer running.';
+ $('#ferr').textContent='';$('#ddel').hidden=isNew;
+ $('#ov').classList.add('show');$('#fa').focus();
+}
+function closeEdit(){$('#ov').classList.remove('show');editing=null}
+function saveEdit(){
+ const {e,isNew}=editing,base=dstart(dkey(e.s));
+ const tv=v=>{const[h,m]=v.split(':').map(Number);return base+h*36e5+m*MIN};
+ if(!$('#fs').value){$('#ferr').textContent='Please pick a start time.';return}
+ const s=tv($('#fs').value),en=$('#fe').value?tv($('#fe').value):null;
+ if(en==null&&(isNew||e.e)){$('#ferr').textContent='Please pick an end time.';return}
+ if(en!=null&&en<=s){$('#ferr').textContent='End must be after start.';return}
+ if(s>Date.now()||(en&&en>Date.now()+MIN)){$('#ferr').textContent='That time is in the future.';return}
+ withUndo(isNew?'Time added':'Entry updated',()=>{
+  const t=isNew?{id:uid()}:S.entries.find(x=>x.id===e.id);
+  Object.assign(t,{a:$('#fa').value,s,e:en});if(isNew)S.entries.push(t);
+ });
+ closeEdit();
+}
+
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(!actx)try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ if(b.dataset.t){press(b.dataset.t);return}
+ if(b.dataset.day){view=b.dataset.day;$('#cal').hidden=true;$('#calbtn').setAttribute('aria-expanded','false');$('#calbtn').textContent='Open calendar';renderLog();return}
+ const d=b.dataset.do,now=Date.now();
+ if(d==='tabT')tab('T');else if(d==='tabL')tab('L');else if(d==='tabS')tab('S');else if(d==='tabG')tab('G');
+ else if(d==='askyes'){const r=running();if(r){r.ack=now;delete r.asked;save()}renderAsk()}
+ else if(d==='askno'){const r=running();if(r){const at=r.asked||now;withUndo('Timer stopped at '+hm(at)+'. You can fix the time in the Log.',()=>{r.e=at;delete r.asked;S.ended=at})}else renderAsk()}
+ else if(d==='install'){if(instEvt){instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;$('#instbox').hidden=true})}}
+ else if(d==='signin'){if(!cloud)return;syncErr='';mergeLocal=true;cloud.signIn($('#semail').value.trim(),$('#spw').value).then(()=>{$('#spw').value='';toast('Signed in. Her logs will now sync.')}).catch(e=>{mergeLocal=false;syncErr=e&&e.code==='auth/network-request-failed'?'No internet connection. Try again when online.':'That email or password did not work.';renderSync()})}
+ else if(d==='signout')arm(b,'Press again to sign out',()=>{cloud.signOut();toast('Signed out. Logs stay on this device.')});
+ else if(d==='remoff'){if(S.rem.on){S.rem.on=false;save();renderSet();renderAsk();toast('Reminder turned off')}}
+ else if(d==='edit')openEdit(S.entries.find(e=>e.id===b.dataset.id),false);
+ else if(d==='delone')arm(b,'Press again',()=>withUndo('Entry deleted',()=>{S.entries=S.entries.filter(x=>x.id!==b.dataset.id)}));
+ else if(d==='delday'){if(!dayEntries(view).length){toast('Nothing to delete on this day');return}arm(b,'Press again to delete the whole day',()=>withUndo('Day deleted',()=>{const ids=dayEntries(view).map(e=>e.id);S.entries=S.entries.filter(x=>!ids.includes(x.id))}))}
+ else if(d==='delall'){if(!S.entries.length){toast('There are no logs to delete');return}arm(b,'Press again to delete ALL logs',()=>withUndo('All logs deleted',()=>{S.entries=[];S.ended=null}))}
+ else if(d==='addentry'){const base=view===dkey(now)?now-30*MIN:dstart(view)+9*36e5;openEdit({a:TASKS[0],s:base,e:base+30*MIN},true)}
+ else if(d==='dsave')saveEdit();
+ else if(d==='dcancel')closeEdit();
+ else if(d==='ddel'){const id=editing.e.id;closeEdit();withUndo('Entry deleted',()=>{S.entries=S.entries.filter(x=>x.id!==id)})}
+ else if(d==='undo'&&undoFn){undoFn();undoFn=null;$('#toast').classList.remove('show')}
+ else if(d==='cal'){const c=$('#cal'),open=c.hidden;c.hidden=!open;$('#calbtn').setAttribute('aria-expanded',open);$('#calbtn').textContent=open?'Close calendar':'Open calendar';if(open){const[y,m]=view.split('-').map(Number);calY=y;calM=m-1;renderCal()}}
+ else if(d==='calprev'){calM--;if(calM<0){calM=11;calY--}renderCal()}
+ else if(d==='calnext'){calM++;if(calM>11){calM=0;calY++}renderCal()}
+ else if(d==='caltoday'){view=dkey(now);const t=new Date();calY=t.getFullYear();calM=t.getMonth();renderLog();renderCal()}
+ else if(d==='prev'){view=shift(view,-1);renderLog();syncCal()}
+ else if(d==='next'){view=shift(view,1);renderLog();syncCal()}
+ else if(d==='today'){view=dkey(now);renderLog();syncCal()}
+ else if(d==='copy'){const t=billingText(),ta=$('#copyout');ta.value=t;
+  const show=()=>{ta.hidden=false;ta.select();toast('Select the text below and copy it')};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied. Paste it wherever you need it.'),show);else show()}
+});
+let armed=null;
+function arm(b,txt,fn){
+ if(armed&&armed.b===b){clearTimeout(armed.t);armed=null;fn();return}
+ if(armed){clearTimeout(armed.t);armed.b.textContent=armed.old;armed.b.classList.remove('armed')}
+ armed={b,old:b.textContent,t:setTimeout(()=>{b.textContent=armed.old;b.classList.remove('armed');armed=null},4000)};
+ b.textContent=txt;b.classList.add('armed');
+}
+function purge(){
+ if(!S.auto)return 0;const cut=shift(dkey(Date.now()),-S.auto),n=S.entries.length;
+ S.entries=S.entries.filter(e=>!e.e||dkey(e.s)>=cut);
+ const gone=n-S.entries.length;if(gone)save();return gone;
+}
+document.addEventListener('change',ev=>{
+ if(ev.target.id==='sper'){S.statP=+ev.target.value;save();renderStats();return}
+ if(ev.target.id==='autodel'){S.auto=+ev.target.value;const g=purge();save();render();toast(S.auto?'Auto delete on'+(g?'. Removed '+g+' old entries.':'. Nothing old to remove yet.'):'Auto delete is off');return}
+ const id=ev.target.id;if(!['rh','rm','rs'].includes(id))return;
+ const h=+$('#rh').value,m=+$('#rm').value,s=+$('#rs').value;
+ if(h+m+s===0){$('#remerr').textContent='The reminder needs at least 1 second. Use "Turn reminder off" to stop it.';$('#'+id).value=S.rem[id[1]];return}
+ $('#remerr').textContent='';S.rem={on:true,h,m,s};const r=running();if(r){delete r.asked;r.ack=Date.now()}save();renderSet();renderAsk();toast('Reminder set to every '+remTxt());
+});
+document.addEventListener('keydown',ev=>{if(editing&&ev.key==='Escape')closeEdit()});
+$('#ov').addEventListener('click',ev=>{if(ev.target.id==='ov')closeEdit()});
+setInterval(()=>{const r=running(),c=$('#clk');if(r&&c)c.textContent=clock(len(r));checkAsk()},1000);
+setInterval(()=>{if(!$('#pL').hidden&&!editing&&!armed&&running())renderLog();if(!$('#pG').hidden&&running())renderStats()},5000);
+setInterval(()=>{if(purge()&&!armed&&!editing)render()},60000);
+purge();
+addEventListener('storage',ev=>{if(ev.key===K&&!cloud){try{S=JSON.parse(ev.newValue)}catch(e){}render()}});
+startCloud();
+if('serviceWorker' in navigator&&/^(https:|http:\/\/localhost)/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+}
+</script>
+</body>
+</html>

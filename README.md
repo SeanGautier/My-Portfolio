@@ -1,6 +1,6 @@
 # Sean Gautier: Data & Business Analytics Portfolio
 
-Projects from my Business Intelligence studies at Metropolitan State University of Denver, covering machine learning, regression, data warehousing, dashboards, databases and business strategy. Most are course projects; team projects are marked.
+Projects from my Business Intelligence studies at Metropolitan State University of Denver, covering machine learning, regression, data warehousing, dashboards, databases and business strategy. Most are course projects; team projects and personal projects are marked.
 
 Each folder has its own README with what the project is, the tools used and which file to open first.
 
@@ -19,9 +19,11 @@ Each folder has its own README with what the project is, the tools used and whic
 | 11 | [Oracle APEX Application](<11 Oracle APEX Application>) | Database-backed web app plus a step-by-step build guide | Oracle APEX, SQL |
 | 12 | [Car Origin Prediction](<12 Car Origin Prediction (Trees & Ensembles)>) | Random Forest, Bagging and Boosting for classification and regression | Python, scikit-learn |
 | 13 | [Consumer Electronics Survey](<13 Consumer Electronics Survey (SPSS Regression)>) | Survey research with reliability tests and regression (team project) | SPSS |
+| 14 | [Billable Hours Timer App](<14 Billable Hours Timer App (PWA + Firebase)>) | Installable one-tap work timer with offline use and device sync (personal project, built with AI assistance) | JavaScript, PWA, Firebase, Claude |
 
 ## Viewing the files
 
 - `.ipynb` notebooks open directly on GitHub.
 - `.docx`, `.pptx` and `.xlsx` files need to be downloaded (use the download button on the file page).
+- The 14 app runs by opening `index.html` in a browser.
 - `.pbix` needs Power BI Desktop, `.mpx` needs Minitab and `.accdb` needs Microsoft Access.
